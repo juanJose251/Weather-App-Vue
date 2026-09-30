@@ -1,5 +1,5 @@
 import { ref } from 'vue'
-import { fetchCurrentWeather, fetchForecast } from '../services/weatherApi.js'
+import { getCoordinates, fetchCurrentWeather, fetchForecast } from '../services/weatherApi.js'
 
 export function useWeather() {
   const weather = ref(null)
@@ -12,9 +12,11 @@ export function useWeather() {
     error.value = ''
 
     try {
+      // buscar la ciudad una sola vez y usar las coordenadas para las dos peticiones
+      const location = await getCoordinates(city)
       const [current, dailyForecast] = await Promise.all([
-        fetchCurrentWeather(city),
-        fetchForecast(city),
+        fetchCurrentWeather(location),
+        fetchForecast(location),
       ])
 
       weather.value = {

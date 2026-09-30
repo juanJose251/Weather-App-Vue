@@ -36,7 +36,7 @@ function getWeatherInfo(code) {
   return weatherCodes[code] || { description: 'desconocido', condition: 'night' }
 }
 
-async function getCoordinates(city) {
+export async function getCoordinates(city) {
   const url = `${GEO_URL}?name=${encodeURIComponent(city)}&count=1&language=es&format=json`
   const response = await fetch(url)
 
@@ -79,9 +79,7 @@ export async function searchCities(query) {
   }))
 }
 
-export async function fetchCurrentWeather(city) {
-  const location = await getCoordinates(city)
-
+export async function fetchCurrentWeather(location) {
   const url = `${WEATHER_URL}?latitude=${location.latitude}&longitude=${location.longitude}&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m&timezone=auto`
   const response = await fetch(url)
 
@@ -103,9 +101,7 @@ export async function fetchCurrentWeather(city) {
   }
 }
 
-export async function fetchForecast(city) {
-  const location = await getCoordinates(city)
-
+export async function fetchForecast(location) {
   const url = `${WEATHER_URL}?latitude=${location.latitude}&longitude=${location.longitude}&daily=temperature_2m_min,temperature_2m_max,weather_code&timezone=auto`
   const response = await fetch(url)
 
@@ -123,7 +119,9 @@ export async function fetchForecast(city) {
       const info = getWeatherInfo(code)
 
       return {
-        date: new Date(time),
+        // time viene como '2026-09-30', sin la hora new Date() lo toma en UTC
+        // y en America mostraba el dia anterior
+        date: new Date(`${time}T00:00:00`),
         min: Math.round(data.daily.temperature_2m_min[index + 1]),
         max: Math.round(data.daily.temperature_2m_max[index + 1]),
         description: info.description,
